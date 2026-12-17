@@ -1,19 +1,20 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[1]:
+# In[19]:
 
 
 get_ipython().system('pip install eurostat pandas')
 
 
-# In[3]:
+# In[20]:
 
 
 import eurostat
 import pandas as pd
 import numpy as np
 import seaborn as sns
+import os
 import matplotlib.pyplot as plt
 from IPython.core.interactiveshell import InteractiveShell
 InteractiveShell.ast_node_interactivity = "all"        # each cell shows the result of every expression in it, not only the last one
@@ -21,7 +22,7 @@ import warnings; warnings.filterwarnings("ignore")
 print("Done")
 
 
-# In[5]:
+# In[21]:
 
 
 air = eurostat.get_data_df('ttr00011')
@@ -32,7 +33,7 @@ rail = eurostat.get_data_df('ttr00006')
 gdp = eurostat.get_data_df('tec00114')
 
 
-# In[6]:
+# In[22]:
 
 
 air.head()
@@ -49,7 +50,7 @@ gdp.head()
 gdp.info()
 
 
-# In[8]:
+# In[23]:
 
 
 modes = ["air", "sea", "road", "rail", "water"]
@@ -72,20 +73,20 @@ d_full = d[d["geo"].isin(full)]
 print(len(full), sorted(full))
 
 
-# In[10]:
+# In[24]:
 
 
 d_full.head(7)
 
 
-# In[11]:
+# In[25]:
 
 
 lost = counts.drop(index=full, errors="ignore")
 lost[(lost < n_years)].dropna(how="all").head(20)   # shows where gaps are
 
 
-# In[12]:
+# In[26]:
 
 
 # trends: index each country to its first year = 100
@@ -102,20 +103,15 @@ chg = chg.drop(columns="gdp_pps_index").join(
 chg.corr()["gdp_diff"]
 
 
-# In[13]:
+# In[27]:
 
-
-import matplotlib.pyplot as plt
-import seaborn as sns
-import numpy as np
-import os
 
 os.makedirs("figures", exist_ok=True)
 sns.set_theme(style="whitegrid", context="notebook")
 modes = ["air", "sea", "road", "rail", "water"]
 
 
-# In[14]:
+# In[28]:
 
 
 # Trend per mode (index, first year = 100)
@@ -135,7 +131,7 @@ ax.set(title=f"Freight transport by mode, median across countries ({y0} = 100)",
 fig.tight_layout(); fig.savefig("figures/trend_modes.png", dpi=200)
 
 
-# In[15]:
+# In[29]:
 
 
 # Country trends, one panel per mode
@@ -148,25 +144,26 @@ g.figure.suptitle("Index by country and mode", y=1.02)
 g.savefig("figures/trend_countries.png", dpi=200)
 
 
-# In[16]:
+# In[30]:
 
 
 # Transport versus GDP (latest year)
 
 latest = d_full[d_full["year"] == d_full["year"].max()]
 fig, axes = plt.subplots(1, len(modes), figsize=(18, 3.6), sharey=True)
+
 for ax, m in zip(axes, modes):
-    sns.regplot(data=latest, x="gdp_pps_index", y=m, ax=ax,
-                scatter_kws={"s": 25}, line_kws={"lw": 1})
-    ax.set_yscale("log")
-    ax.set(title=m, xlabel="GDP per capita (EU = 100)", ylabel="")
+    _ = sns.regplot(data=latest, x="gdp_pps_index", y=m, ax=ax,
+                    scatter_kws={"s": 25}, line_kws={"lw": 1})
+    ax.set_yscale("log")            # returns None, so nothing is printed
+    _ = ax.set(title=m, xlabel="GDP per capita (EU = 100)", ylabel="")
     for _, r in latest.iterrows():
-        ax.annotate(r["geo"], (r["gdp_pps_index"], r[m]), fontsize=6)
-axes[0].set_ylabel("Thousand tonnes (log)")
+        _ = ax.annotate(r["geo"], (r["gdp_pps_index"], r[m]), fontsize=6)
+_ = axes[0].set_ylabel("Thousand tonnes (log)")
 fig.tight_layout(); fig.savefig("figures/transport_vs_gdp.png", dpi=200)
 
 
-# In[17]:
+# In[31]:
 
 
 # Correlation heatmap (year-on-year changes)
@@ -178,10 +175,4 @@ fig, ax = plt.subplots(figsize=(6, 5))
 sns.heatmap(chg.corr(), annot=True, fmt=".2f", cmap="RdBu_r", center=0, ax=ax)
 ax.set_title("Correlation of yearly changes")
 fig.tight_layout(); fig.savefig("figures/corr_changes.png", dpi=200)
-
-
-# In[ ]:
-
-
-
 
