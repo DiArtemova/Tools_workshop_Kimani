@@ -17,6 +17,7 @@
       --road: #16a34a;
       --rail: #d97706;
       --water: #dc2626;
+      --gdp: #0f172a;
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
       --radius: 14px;
     }
@@ -32,7 +33,7 @@
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
@@ -145,7 +146,7 @@
     .card-desc {
       font-size: 14px;
       color: var(--muted);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .two-col {
@@ -155,8 +156,15 @@
       margin-bottom: 24px;
     }
 
-    @media (max-width: 900px) {
-      .two-col { grid-template-columns: 1fr; }
+    .two-col-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .two-col, .two-col-equal { grid-template-columns: 1fr; }
       header { padding: 28px 24px; }
       .card { padding: 22px 20px; }
     }
@@ -176,17 +184,35 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 16px;
+      gap: 10px 16px;
       margin-top: 12px;
       font-size: 12.5px;
       color: #334155;
       font-weight: 500;
     }
 
-    .legend-item {
+    .legend-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font: inherit;
+      color: #334155;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s, border-color 0.15s;
+    }
+
+    .legend-btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .legend-btn.inactive {
+      opacity: 0.35;
+      text-decoration: line-through;
     }
 
     .legend-dot {
@@ -195,6 +221,59 @@
       border-radius: 50%;
       display: inline-block;
     }
+
+    /* Interactive SVG hover cues */
+    .hover-target {
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+
+    .hover-target:hover {
+      opacity: 0.85;
+    }
+
+    .dot-target {
+      cursor: pointer;
+      transition: r 0.12s ease;
+    }
+
+    .series-group {
+      transition: opacity 0.2s ease;
+    }
+
+    /* Floating Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.26);
+      max-width: 260px;
+      transition: opacity 0.1s ease;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    #tooltip .tt-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 3px;
+      color: #ffffff;
+    }
+
+    #tooltip .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    #tooltip .tt-label { color: #cbd5e1; }
+    #tooltip .tt-val { font-weight: 600; }
 
     /* Tables */
     .table-wrap {
@@ -281,6 +360,8 @@
   </style>
 </head>
 <body>
+  <div id="tooltip" role="tooltip"></div>
+
   <div class="container">
     <header>
       <div class="badge">Eurostat Data Analysis</div>
@@ -288,7 +369,7 @@
       <p>
         Multi-modal comparison of air, sea, road, rail, and inland waterway freight volumes alongside
         purchasing-power-adjusted GDP (PPS index, EU27_2020 = 100) across European economies with complete
-        12-year coverage.
+        12-year coverage. Hover over any chart element for exact values.
       </p>
       <div class="meta-row">
         <div><strong>Source Package:</strong> eurostat 2.0.1 / pandas 2.2.3</div>
@@ -327,163 +408,55 @@
       </div>
     </section>
 
-    <!-- Inline SVG Charts -->
+    <!-- Row 1: Trend Line + GDP Correlation -->
     <section class="two-col">
       <div class="card" style="margin-bottom:0;">
         <h2>Freight Transport Trends by Mode</h2>
-        <p class="card-desc">Median index across the 7 complete-panel countries (2014 = 100).</p>
-        <div class="svg-wrap">
-          <svg viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of median freight transport index by mode from 2014 to 2025">
-            <!-- Horizontal gridlines & Y labels -->
-            <g stroke="#e2e8f0" stroke-width="1">
-              <line x1="52" y1="22"  x2="656" y2="22" />
-              <line x1="52" y1="58.9" x2="656" y2="58.9" />
-              <line x1="52" y1="95.7" x2="656" y2="95.7" />
-              <line x1="52" y1="132.6" x2="656" y2="132.6" />
-              <line x1="52" y1="169.4" x2="656" y2="169.4" stroke="#94a3b8" stroke-dasharray="4 3" />
-              <line x1="52" y1="206.3" x2="656" y2="206.3" />
-              <line x1="52" y1="243.1" x2="656" y2="243.1" />
-              <line x1="52" y1="280" x2="656" y2="280" />
-            </g>
-            <g font-size="11.5" fill="#64748b" text-anchor="end">
-              <text x="44" y="26">140</text>
-              <text x="44" y="63">130</text>
-              <text x="44" y="100">120</text>
-              <text x="44" y="137">110</text>
-              <text x="44" y="173" font-weight="600" fill="#334155">100</text>
-              <text x="44" y="210">90</text>
-              <text x="44" y="247">80</text>
-              <text x="44" y="284">70</text>
-            </g>
-            <!-- Y-axis title -->
-            <text x="15" y="151" font-size="11.5" fill="#64748b" text-anchor="middle" transform="rotate(-90 15 151)">Index (2014 = 100)</text>
-
-            <!-- X-axis labels -->
-            <g font-size="11.5" fill="#64748b" text-anchor="middle">
-              <text x="52" y="302">2014</text>
-              <text x="106.9" y="302">2015</text>
-              <text x="161.8" y="302">2016</text>
-              <text x="216.7" y="302">2017</text>
-              <text x="271.6" y="302">2018</text>
-              <text x="326.5" y="302">2019</text>
-              <text x="381.5" y="302">2020</text>
-              <text x="436.4" y="302">2021</text>
-              <text x="491.3" y="302">2022</text>
-              <text x="546.2" y="302">2023</text>
-              <text x="601.1" y="302">2024</text>
-              <text x="656" y="302">2025</text>
-            </g>
-
-            <!-- Lines -->
-            <polyline fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"
-              points="52,169.4 106.9,154.4 161.8,127.7 216.7,44.1 271.6,60.9 326.5,78.8 381.5,130.5 436.4,88.4 491.3,115.4 546.2,147.6 601.1,139.5 656,132.8" />
-            <polyline fill="none" stroke="#0891b2" stroke-width="2.5" stroke-linejoin="round"
-              points="52,169.4 106.9,165.2 161.8,163.3 216.7,149.0 271.6,151.3 326.5,130.3 381.5,184.8 436.4,163.9 491.3,122.1 546.2,132.2 601.1,138.5 656,166.0" />
-            <polyline fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"
-              points="52,169.4 106.9,168.4 161.8,162.3 216.7,154.3 271.6,146.2 326.5,141.2 381.5,143.7 436.4,135.0 491.3,140.0 546.2,140.2 601.1,167.2 656,139.2" />
-            <polyline fill="none" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"
-              points="52,169.4 106.9,147.4 161.8,155.0 216.7,141.0 271.6,139.7 326.5,138.7 381.5,177.2 436.4,138.9 491.3,137.1 546.2,169.7 601.1,177.7 656,191.8" />
-            <polyline fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"
-              points="52,169.4 106.9,177.7 161.8,169.1 216.7,178.7 271.6,201.2 326.5,174.7 381.5,191.9 436.4,169.6 491.3,237.0 546.2,261.1 601.1,234.8 656,255.0" />
-
-            <!-- Data points -->
-            <g fill="#2563eb">
-              <circle cx="52" cy="169.4" r="3" /><circle cx="106.9" cy="154.4" r="3" /><circle cx="161.8" cy="127.7" r="3" />
-              <circle cx="216.7" cy="44.1" r="3.5" /><circle cx="271.6" cy="60.9" r="3" /><circle cx="326.5" cy="78.8" r="3" />
-              <circle cx="381.5" cy="130.5" r="3" /><circle cx="436.4" cy="88.4" r="3" /><circle cx="491.3" cy="115.4" r="3" />
-              <circle cx="546.2" cy="147.6" r="3" /><circle cx="601.1" cy="139.5" r="3" /><circle cx="656" cy="132.8" r="3" />
-            </g>
-            <g fill="#0891b2">
-              <circle cx="52" cy="169.4" r="3" /><circle cx="106.9" cy="165.2" r="3" /><circle cx="161.8" cy="163.3" r="3" />
-              <circle cx="216.7" cy="149.0" r="3" /><circle cx="271.6" cy="151.3" r="3" /><circle cx="326.5" cy="130.3" r="3" />
-              <circle cx="381.5" cy="184.8" r="3" /><circle cx="436.4" cy="163.9" r="3" /><circle cx="491.3" cy="122.1" r="3" />
-              <circle cx="546.2" cy="132.2" r="3" /><circle cx="601.1" cy="138.5" r="3" /><circle cx="656" cy="166.0" r="3" />
-            </g>
-            <g fill="#16a34a">
-              <circle cx="52" cy="169.4" r="3" /><circle cx="106.9" cy="168.4" r="3" /><circle cx="161.8" cy="162.3" r="3" />
-              <circle cx="216.7" cy="154.3" r="3" /><circle cx="271.6" cy="146.2" r="3" /><circle cx="326.5" cy="141.2" r="3" />
-              <circle cx="381.5" cy="143.7" r="3" /><circle cx="436.4" cy="135.0" r="3" /><circle cx="491.3" cy="140.0" r="3" />
-              <circle cx="546.2" cy="140.2" r="3" /><circle cx="601.1" cy="167.2" r="3" /><circle cx="656" cy="139.2" r="3" />
-            </g>
-            <g fill="#d97706">
-              <circle cx="52" cy="169.4" r="3" /><circle cx="106.9" cy="147.4" r="3" /><circle cx="161.8" cy="155.0" r="3" />
-              <circle cx="216.7" cy="141.0" r="3" /><circle cx="271.6" cy="139.7" r="3" /><circle cx="326.5" cy="138.7" r="3" />
-              <circle cx="381.5" cy="177.2" r="3" /><circle cx="436.4" cy="138.9" r="3" /><circle cx="491.3" cy="137.1" r="3" />
-              <circle cx="546.2" cy="169.7" r="3" /><circle cx="601.1" cy="177.7" r="3" /><circle cx="656" cy="191.8" r="3" />
-            </g>
-            <g fill="#dc2626">
-              <circle cx="52" cy="169.4" r="3" /><circle cx="106.9" cy="177.7" r="3" /><circle cx="161.8" cy="169.1" r="3" />
-              <circle cx="216.7" cy="178.7" r="3" /><circle cx="271.6" cy="201.2" r="3" /><circle cx="326.5" cy="174.7" r="3" />
-              <circle cx="381.5" cy="191.9" r="3" /><circle cx="436.4" cy="169.6" r="3" /><circle cx="491.3" cy="237.0" r="3" />
-              <circle cx="546.2" cy="261.1" r="3.5" /><circle cx="601.1" cy="234.8" r="3" /><circle cx="656" cy="255.0" r="3" />
-            </g>
-          </svg>
-        </div>
-        <div class="svg-legend">
-          <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span>Air</span>
-          <span class="legend-item"><span class="legend-dot" style="background:#0891b2;"></span>Sea</span>
-          <span class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span>Road</span>
-          <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span>Rail</span>
-          <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>Water</span>
-        </div>
+        <p class="card-desc">Median index across the 7 complete-panel countries (2014 = 100). Click legend items to toggle series.</p>
+        <div class="svg-wrap" id="trendChart"></div>
+        <div class="svg-legend" id="trendLegend"></div>
       </div>
 
       <div class="card" style="margin-bottom:0;">
         <h2>YoY Correlation with GDP Change</h2>
         <p class="card-desc">Within-country Pearson correlation between annual freight % change and GDP PPS index difference.</p>
-        <div class="svg-wrap">
-          <svg viewBox="0 0 440 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Horizontal bar chart of Pearson correlation between freight transport modes and GDP PPS index change">
-            <!-- Vertical gridlines -->
-            <g stroke="#e2e8f0" stroke-width="1">
-              <line x1="64"    y1="24" x2="64"    y2="256" />
-              <line x1="140.9" y1="24" x2="140.9" y2="256" />
-              <line x1="217.8" y1="24" x2="217.8" y2="256" stroke="#64748b" stroke-width="1.2" />
-              <line x1="294.7" y1="24" x2="294.7" y2="256" />
-              <line x1="371.6" y1="24" x2="371.6" y2="256" />
-            </g>
+        <div class="svg-wrap" id="corrChart"></div>
+      </div>
+    </section>
 
-            <!-- Category Labels -->
-            <g font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">
-              <text x="54" y="54">Road</text>
-              <text x="54" y="99">Water</text>
-              <text x="54" y="144">Sea</text>
-              <text x="54" y="189">Air</text>
-              <text x="54" y="234">Rail</text>
-            </g>
+    <!-- Row 2: Net Change + Min/2025/Max Range -->
+    <section class="two-col-equal">
+      <div class="card" style="margin-bottom:0;">
+        <h2>Net Change: 2014 to 2025 (%)</h2>
+        <p class="card-desc">Total cumulative change in the median freight index over the 12-year period.</p>
+        <div class="svg-wrap" id="netChangeChart"></div>
+      </div>
 
-            <!-- Bars -->
-            <!-- Road: +0.1937 -->
-            <rect x="217.8" y="34" width="148.9" height="28" rx="5" fill="#16a34a" />
-            <text x="373" y="52.5" font-size="11.5" font-weight="600" fill="#16a34a">+0.194</text>
-
-            <!-- Water: +0.0355 -->
-            <rect x="217.8" y="79" width="27.3" height="28" rx="5" fill="#dc2626" />
-            <text x="251.5" y="97.5" font-size="11.5" font-weight="600" fill="#dc2626">+0.036</text>
-
-            <!-- Sea: -0.0110 -->
-            <rect x="209.3" y="124" width="8.5" height="28" rx="4" fill="#0891b2" />
-            <text x="202.5" y="142.5" font-size="11.5" font-weight="600" fill="#0891b2" text-anchor="end">−0.011</text>
-
-            <!-- Air: -0.0116 -->
-            <rect x="208.9" y="169" width="8.9" height="28" rx="4" fill="#2563eb" />
-            <text x="202" y="187.5" font-size="11.5" font-weight="600" fill="#2563eb" text-anchor="end">−0.012</text>
-
-            <!-- Rail: -0.1159 -->
-            <rect x="128.7" y="214" width="89.1" height="28" rx="5" fill="#d97706" />
-            <text x="122" y="232.5" font-size="11.5" font-weight="600" fill="#d97706" text-anchor="end">−0.116</text>
-
-            <!-- X-axis tick labels -->
-            <g font-size="11.5" fill="#64748b" text-anchor="middle">
-              <text x="64"    y="274">−0.20</text>
-              <text x="140.9" y="274">−0.10</text>
-              <text x="217.8" y="274">0.00</text>
-              <text x="294.7" y="274">+0.10</text>
-              <text x="371.6" y="274">+0.20</text>
-            </g>
-            <text x="237" y="298" font-size="11.5" fill="#64748b" text-anchor="middle">Pearson r with GDP PPS diff</text>
-          </svg>
+      <div class="card" style="margin-bottom:0;">
+        <h2>12-Year Range (Min · 2025 · Max)</h2>
+        <p class="card-desc">Spread between each mode’s lowest year, 2025 level, and peak year (2014 = 100).</p>
+        <div class="svg-wrap" id="rangeChart"></div>
+        <div class="svg-legend" style="margin-top: 6px;">
+          <span class="legend-btn" style="cursor:default;"><span class="legend-dot" style="background:#94a3b8;"></span>12-Yr Low</span>
+          <span class="legend-btn" style="cursor:default;"><span class="legend-dot" style="background:#0f172a;"></span>2025 Level</span>
+          <span class="legend-btn" style="cursor:default;"><span class="legend-dot" style="background:#2563eb;border:2px solid #fff;box-shadow:0 0 0 1px #2563eb;"></span>12-Yr Peak</span>
         </div>
       </div>
+    </section>
+
+    <!-- Row 3: YoY % Change Heatmap -->
+    <section class="card">
+      <h2>Year-over-Year Median Index Change Heatmap (2015–2025)</h2>
+      <p class="card-desc">Annual percentage change computed from the median freight index. Red indicates contraction; green indicates expansion.</p>
+      <div class="svg-wrap" id="heatmapChart"></div>
+    </section>
+
+    <!-- Row 4: Bulgaria Indexed Comparison -->
+    <section class="card">
+      <h2>Sample Country Spotlight: Bulgaria (BG, 2014–2020, 2014 = 100)</h2>
+      <p class="card-desc">Indexed comparison of Bulgaria’s five freight modes against its GDP PPS index (from 48 in 2014 to 57 in 2020).</p>
+      <div class="svg-wrap" id="bgChart"></div>
+      <div class="svg-legend" id="bgLegend"></div>
     </section>
 
     <!-- Key Insights -->
@@ -539,54 +512,12 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Air Freight</td>
-              <td>ttr00011</td>
-              <td>T (tonnes; THS_T in merged panel)</td>
-              <td>38</td>
-              <td>18</td>
-              <td>32–36 non-null countries/year</td>
-            </tr>
-            <tr>
-              <td>Sea Freight</td>
-              <td>ttr00009</td>
-              <td>THS_T (thousand tonnes)</td>
-              <td>28</td>
-              <td>16</td>
-              <td>26–28 non-null countries/year</td>
-            </tr>
-            <tr>
-              <td>Road Freight</td>
-              <td>ttr00005</td>
-              <td>MIO_TKM (million tonne-km)</td>
-              <td>64</td>
-              <td>17</td>
-              <td>60–62 non-null rows/year</td>
-            </tr>
-            <tr>
-              <td>Inland Waterways</td>
-              <td>ttr00007</td>
-              <td>MIO_TKM (million tonne-km)</td>
-              <td>32</td>
-              <td>17</td>
-              <td>28–32 non-null countries/year</td>
-            </tr>
-            <tr>
-              <td>Rail Freight</td>
-              <td>ttr00006</td>
-              <td>MIO_TKM (million tonne-km)</td>
-              <td>71</td>
-              <td>15</td>
-              <td>60–64 non-null rows/year</td>
-            </tr>
-            <tr>
-              <td>GDP PPS Index</td>
-              <td>tec00114</td>
-              <td>VI_PPS_EU27_2020_HAB</td>
-              <td>47</td>
-              <td>16</td>
-              <td>43–47 non-null countries/year</td>
-            </tr>
+            <tr><td>Air Freight</td><td>ttr00011</td><td>T (tonnes; THS_T in merged panel)</td><td>38</td><td>18</td><td>32–36 non-null countries/year</td></tr>
+            <tr><td>Sea Freight</td><td>ttr00009</td><td>THS_T (thousand tonnes)</td><td>28</td><td>16</td><td>26–28 non-null countries/year</td></tr>
+            <tr><td>Road Freight</td><td>ttr00005</td><td>MIO_TKM (million tonne-km)</td><td>64</td><td>17</td><td>60–62 non-null rows/year</td></tr>
+            <tr><td>Inland Waterways</td><td>ttr00007</td><td>MIO_TKM (million tonne-km)</td><td>32</td><td>17</td><td>28–32 non-null countries/year</td></tr>
+            <tr><td>Rail Freight</td><td>ttr00006</td><td>MIO_TKM (million tonne-km)</td><td>71</td><td>15</td><td>60–64 non-null rows/year</td></tr>
+            <tr><td>GDP PPS Index</td><td>tec00114</td><td>VI_PPS_EU27_2020_HAB</td><td>47</td><td>16</td><td>43–47 non-null countries/year</td></tr>
           </tbody>
         </table>
       </div>
@@ -600,12 +531,7 @@
         <table>
           <thead>
             <tr>
-              <th>Year</th>
-              <th>Air</th>
-              <th>Sea</th>
-              <th>Road</th>
-              <th>Rail</th>
-              <th>Water</th>
+              <th>Year</th><th>Air</th><th>Sea</th><th>Road</th><th>Rail</th><th>Water</th>
             </tr>
           </thead>
           <tbody>
@@ -634,13 +560,7 @@
         <table>
           <thead>
             <tr>
-              <th>Year</th>
-              <th>Air (THS_T)</th>
-              <th>Rail (MIO_TKM)</th>
-              <th>Road (MIO_TKM)</th>
-              <th>Sea (THS_T)</th>
-              <th>Water (MIO_TKM)</th>
-              <th>GDP PPS Index</th>
+              <th>Year</th><th>Air (THS_T)</th><th>Rail (MIO_TKM)</th><th>Road (MIO_TKM)</th><th>Sea (THS_T)</th><th>Water (MIO_TKM)</th><th>GDP PPS Index</th>
             </tr>
           </thead>
           <tbody>
@@ -660,5 +580,467 @@
       Generated from Jupyter Notebook analysis of Eurostat freight transport and GDP PPS datasets (2014–2025).
     </footer>
   </div>
+
+  <script>
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (tag, attrs = {}, text = null) => {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text !== null) node.textContent = text;
+      return node;
+    };
+
+    // Tooltip controller
+    const tooltip = document.getElementById("tooltip");
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = "1";
+      moveTip(evt);
+    }
+    function moveTip(evt) {
+      const pad = 14;
+      const rect = tooltip.getBoundingClientRect();
+      let x = evt.clientX + pad;
+      let y = evt.clientY - rect.height / 2;
+      if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
+      if (y < 8) y = 8;
+      if (y + rect.height > window.innerHeight - 8) y = window.innerHeight - rect.height - 8;
+      tooltip.style.left = x + "px";
+      tooltip.style.top = y + "px";
+    }
+    function hideTip() { tooltip.style.opacity = "0"; }
+
+    function attachTip(node, html, isDot = false) {
+      node.addEventListener("mouseenter", e => {
+        showTip(e, html);
+        if (isDot) node.setAttribute("r", String(Number(node.dataset.baseR || 3.2) + 2.3));
+      });
+      node.addEventListener("mousemove", moveTip);
+      node.addEventListener("mouseleave", () => {
+        hideTip();
+        if (isDot) node.setAttribute("r", node.dataset.baseR || "3.2");
+      });
+    }
+
+    // Core dataset (verified from notebook)
+    const years = [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+    const modeSeries = [
+      { key: "air",   label: "Air",   color: "#2563eb", vals: [100.00, 104.07, 111.33, 134.00, 129.45, 124.60, 110.57, 121.99, 114.67, 105.91, 108.11, 109.94] },
+      { key: "sea",   label: "Sea",   color: "#0891b2", vals: [100.00, 101.14, 101.65, 105.55, 104.93, 110.63, 95.82,  101.49, 112.84, 110.09, 108.40, 100.94] },
+      { key: "road",  label: "Road",  color: "#16a34a", vals: [100.00, 100.28, 101.94, 104.11, 106.30, 107.67, 106.97, 109.34, 107.99, 107.93, 100.60, 108.21] },
+      { key: "rail",  label: "Rail",  color: "#d97706", vals: [100.00, 105.98, 103.91, 107.70, 108.07, 108.35, 97.89,  108.27, 108.77, 99.93,  97.76,  93.94] },
+      { key: "water", label: "Water", color: "#dc2626", vals: [100.00, 97.76,  100.08, 97.48,  91.39,  98.57,  93.89,  99.96,  81.67,  75.14,  82.26,  76.79] }
+    ];
+
+    const corrData = [
+      { label: "Road",  color: "#16a34a", r:  0.1937 },
+      { label: "Water", color: "#dc2626", r:  0.0355 },
+      { label: "Sea",   color: "#0891b2", r: -0.0110 },
+      { label: "Air",   color: "#2563eb", r: -0.0116 },
+      { label: "Rail",  color: "#d97706", r: -0.1159 }
+    ];
+
+    // Generic multi-line SVG builder with toggleable legend
+    function buildLineChart({ containerId, legendId, xLabels, series, yMin, yMax, yStep, yTitle, width = 680, height = 320, baseline = 100, rawMap = null }) {
+      const m = { top: 22, right: 22, bottom: 38, left: 54 };
+      const cw = width - m.left - m.right;
+      const ch = height - m.top - m.bottom;
+      const xPos = i => m.left + (i / (xLabels.length - 1)) * cw;
+      const yPos = v => m.top + ((yMax - v) / (yMax - yMin)) * ch;
+
+      const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, role: "img" });
+
+      // Gridlines & Y ticks
+      for (let v = yMin; v <= yMax + 0.001; v += yStep) {
+        const y = yPos(v);
+        const isBase = baseline !== null && Math.abs(v - baseline) < 0.001;
+        svg.appendChild(el("line", {
+          x1: m.left, y1: y, x2: width - m.right, y2: y,
+          stroke: isBase ? "#94a3b8" : "#e2e8f0",
+          "stroke-width": isBase ? 1.3 : 1,
+          "stroke-dasharray": isBase ? "4 3" : "none"
+        }));
+        svg.appendChild(el("text", {
+          x: m.left - 8, y: y + 4, "font-size": 11.5,
+          fill: isBase ? "#334155" : "#64748b",
+          "font-weight": isBase ? 600 : 400,
+          "text-anchor": "end"
+        }, v.toFixed(0)));
+      }
+
+      svg.appendChild(el("text", {
+        x: 15, y: m.top + ch / 2, "font-size": 11.5, fill: "#64748b",
+        "text-anchor": "middle", transform: `rotate(-90 15 ${m.top + ch / 2})`
+      }, yTitle));
+
+      // X ticks
+      xLabels.forEach((lbl, i) => {
+        svg.appendChild(el("text", {
+          x: xPos(i), y: height - 12, "font-size": 11.5,
+          fill: "#64748b", "text-anchor": "middle"
+        }, String(lbl)));
+      });
+
+      const groups = {};
+      series.forEach(s => {
+        const g = el("g", { class: "series-group" });
+        const pts = s.vals.map((v, i) => `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
+        g.appendChild(el("polyline", {
+          fill: "none", stroke: s.color,
+          "stroke-width": s.dashed ? 2.6 : 2.4,
+          "stroke-dasharray": s.dashed ? "6 4" : "none",
+          "stroke-linejoin": "round", points: pts
+        }));
+
+        s.vals.forEach((v, i) => {
+          const baseR = 3.3;
+          const dot = el("circle", {
+            cx: xPos(i).toFixed(1), cy: yPos(v).toFixed(1), r: baseR,
+            fill: s.color, stroke: "#ffffff", "stroke-width": 1.2,
+            class: "dot-target"
+          });
+          dot.dataset.baseR = String(baseR);
+          const diff = v - 100;
+          const sign = diff >= 0 ? "+" : "";
+          const rawInfo = rawMap && rawMap[s.key]
+            ? `<div class="tt-row"><span class="tt-label">Raw value:</span><span class="tt-val">${rawMap[s.key].vals[i]} ${rawMap[s.key].unit}</span></div>`
+            : "";
+          const yoy = i > 0 ? ((v / s.vals[i - 1] - 1) * 100) : null;
+          const yoyRow = yoy !== null
+            ? `<div class="tt-row"><span class="tt-label">YoY change:</span><span class="tt-val">${yoy >= 0 ? "+" : ""}${yoy.toFixed(1)}%</span></div>`
+            : "";
+          attachTip(dot,
+            `<div class="tt-title" style="color:${s.color === "#0f172a" ? "#e2e8f0" : s.color}">${s.label} · ${xLabels[i]}</div>` +
+            `<div class="tt-row"><span class="tt-label">Index (2014=100):</span><span class="tt-val">${v.toFixed(2)} (${sign}${diff.toFixed(1)}%)</span></div>` +
+            rawInfo + yoyRow,
+            true
+          );
+          g.appendChild(dot);
+        });
+
+        svg.appendChild(g);
+        groups[s.key] = g;
+      });
+
+      document.getElementById(containerId).appendChild(svg);
+
+      // Legend toggle
+      if (legendId) {
+        const leg = document.getElementById(legendId);
+        series.forEach(s => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "legend-btn";
+          btn.innerHTML = `<span class="legend-dot" style="background:${s.color};"></span>${s.label}`;
+          btn.addEventListener("click", () => {
+            const hidden = btn.classList.toggle("inactive");
+            groups[s.key].style.opacity = hidden ? "0.08" : "1";
+          });
+          leg.appendChild(btn);
+        });
+      }
+    }
+
+    // 1. Main Trend Line Chart
+    buildLineChart({
+      containerId: "trendChart",
+      legendId: "trendLegend",
+      xLabels: years,
+      series: modeSeries,
+      yMin: 70, yMax: 140, yStep: 10,
+      yTitle: "Index (2014 = 100)",
+      width: 680, height: 320, baseline: 100
+    });
+
+    // 2. YoY Correlation Bar Chart
+    (function buildCorrChart() {
+      const w = 440, h = 310, m = { left: 64, right: 56, top: 24, bottom: 54 };
+      const cw = w - m.left - m.right;
+      const xMin = -0.20, xMax = 0.25;
+      const xPos = v => m.left + ((v - xMin) / (xMax - xMin)) * cw;
+      const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" });
+
+      [-0.20, -0.10, 0.00, 0.10, 0.20].forEach(t => {
+        const x = xPos(t);
+        svg.appendChild(el("line", {
+          x1: x, y1: m.top, x2: x, y2: h - m.bottom,
+          stroke: t === 0 ? "#64748b" : "#e2e8f0", "stroke-width": t === 0 ? 1.3 : 1
+        }));
+        svg.appendChild(el("text", {
+          x, y: h - m.bottom + 18, "font-size": 11.5, fill: "#64748b", "text-anchor": "middle"
+        }, (t > 0 ? "+" : "") + t.toFixed(2)));
+      });
+      svg.appendChild(el("text", {
+        x: m.left + cw / 2, y: h - 12, "font-size": 11.5, fill: "#64748b", "text-anchor": "middle"
+      }, "Pearson r with GDP PPS diff"));
+
+      const zeroX = xPos(0);
+      corrData.forEach((d, i) => {
+        const y = m.top + 10 + i * 44;
+        const barH = 26;
+        const x1 = d.r >= 0 ? zeroX : xPos(d.r);
+        const bw = Math.max(Math.abs(xPos(d.r) - zeroX), 3);
+
+        svg.appendChild(el("text", {
+          x: m.left - 10, y: y + 17.5, "font-size": 12.5, "font-weight": 600,
+          fill: "#334155", "text-anchor": "end"
+        }, d.label));
+
+        const rect = el("rect", {
+          x: x1, y, width: bw, height: barH, rx: 5, fill: d.color, class: "hover-target"
+        });
+        const strength = Math.abs(d.r) >= 0.15 ? "Weak positive" : Math.abs(d.r) >= 0.10 ? "Weak negative" : "Near zero";
+        attachTip(rect,
+          `<div class="tt-title">${d.label} Freight vs. GDP</div>` +
+          `<div class="tt-row"><span class="tt-label">Pearson r:</span><span class="tt-val">${d.r >= 0 ? "+" : ""}${d.r.toFixed(4)}</span></div>` +
+          `<div class="tt-row"><span class="tt-label">Signal:</span><span class="tt-val">${strength}</span></div>`
+        );
+        svg.appendChild(rect);
+
+        svg.appendChild(el("text", {
+          x: d.r >= 0 ? x1 + bw + 6 : x1 - 6, y: y + 17.5,
+          "font-size": 11.5, "font-weight": 600, fill: d.color,
+          "text-anchor": d.r >= 0 ? "start" : "end"
+        }, (d.r >= 0 ? "+" : "−") + Math.abs(d.r).toFixed(3)));
+      });
+
+      document.getElementById("corrChart").appendChild(svg);
+    })();
+
+    // 3. Net Change 2014 -> 2025 (%) Bar Chart
+    (function buildNetChangeChart() {
+      const items = modeSeries.map(s => ({
+        label: s.label, color: s.color,
+        pct: s.vals[s.vals.length - 1] - 100,
+        endVal: s.vals[s.vals.length - 1]
+      })).sort((a, b) => b.pct - a.pct);
+
+      const w = 520, h = 280, m = { left: 66, right: 48, top: 20, bottom: 48 };
+      const cw = w - m.left - m.right;
+      const xMin = -30, xMax = 15;
+      const xPos = v => m.left + ((v - xMin) / (xMax - xMin)) * cw;
+      const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" });
+
+      [-30, -20, -10, 0, 10].forEach(t => {
+        const x = xPos(t);
+        svg.appendChild(el("line", {
+          x1: x, y1: m.top, x2: x, y2: h - m.bottom,
+          stroke: t === 0 ? "#64748b" : "#e2e8f0", "stroke-width": t === 0 ? 1.3 : 1
+        }));
+        svg.appendChild(el("text", {
+          x, y: h - m.bottom + 18, "font-size": 11.5, fill: "#64748b", "text-anchor": "middle"
+        }, (t > 0 ? "+" : "") + t + "%"));
+      });
+      svg.appendChild(el("text", {
+        x: m.left + cw / 2, y: h - 10, "font-size": 11.5, fill: "#64748b", "text-anchor": "middle"
+      }, "Cumulative Change in Median Index (2014 → 2025)"));
+
+      const zeroX = xPos(0);
+      items.forEach((d, i) => {
+        const y = m.top + 8 + i * 40;
+        const barH = 24;
+        const x1 = d.pct >= 0 ? zeroX : xPos(d.pct);
+        const bw = Math.max(Math.abs(xPos(d.pct) - zeroX), 3);
+
+        svg.appendChild(el("text", {
+          x: m.left - 10, y: y + 16.5, "font-size": 12.5, "font-weight": 600,
+          fill: "#334155", "text-anchor": "end"
+        }, d.label));
+
+        const rect = el("rect", {
+          x: x1, y, width: bw, height: barH, rx: 5, fill: d.color, class: "hover-target"
+        });
+        attachTip(rect,
+          `<div class="tt-title">${d.label} (2014 → 2025)</div>` +
+          `<div class="tt-row"><span class="tt-label">2025 Index:</span><span class="tt-val">${d.endVal.toFixed(2)}</span></div>` +
+          `<div class="tt-row"><span class="tt-label">Net Change:</span><span class="tt-val">${d.pct >= 0 ? "+" : ""}${d.pct.toFixed(2)}%</span></div>`
+        );
+        svg.appendChild(rect);
+
+        svg.appendChild(el("text", {
+          x: d.pct >= 0 ? x1 + bw + 6 : x1 - 6, y: y + 16.5,
+          "font-size": 11.5, "font-weight": 600, fill: d.color,
+          "text-anchor": d.pct >= 0 ? "start" : "end"
+        }, (d.pct >= 0 ? "+" : "−") + Math.abs(d.pct).toFixed(1) + "%"));
+      });
+
+      document.getElementById("netChangeChart").appendChild(svg);
+    })();
+
+    // 4. 12-Year Range Dumbbell Chart (Min / 2025 / Max)
+    (function buildRangeChart() {
+      const stats = modeSeries.map(s => {
+        let minV = Infinity, minY = 2014, maxV = -Infinity, maxY = 2014;
+        s.vals.forEach((v, i) => {
+          if (v < minV) { minV = v; minY = years[i]; }
+          if (v > maxV) { maxV = v; maxY = years[i]; }
+        });
+        return { label: s.label, color: s.color, minV, minY, maxV, maxY, v25: s.vals[s.vals.length - 1] };
+      });
+
+      const w = 520, h = 252, m = { left: 66, right: 26, top: 20, bottom: 44 };
+      const cw = w - m.left - m.right;
+      const xMin = 70, xMax = 140;
+      const xPos = v => m.left + ((v - xMin) / (xMax - xMin)) * cw;
+      const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" });
+
+      [70, 80, 90, 100, 110, 120, 130, 140].forEach(t => {
+        const x = xPos(t);
+        svg.appendChild(el("line", {
+          x1: x, y1: m.top, x2: x, y2: h - m.bottom,
+          stroke: t === 100 ? "#94a3b8" : "#e2e8f0",
+          "stroke-dasharray": t === 100 ? "4 3" : "none",
+          "stroke-width": t === 100 ? 1.3 : 1
+        }));
+        svg.appendChild(el("text", {
+          x, y: h - m.bottom + 18, "font-size": 11.5, fill: t === 100 ? "#334155" : "#64748b",
+          "font-weight": t === 100 ? 600 : 400, "text-anchor": "middle"
+        }, String(t)));
+      });
+      svg.appendChild(el("text", {
+        x: m.left + cw / 2, y: h - 8, "font-size": 11.5, fill: "#64748b", "text-anchor": "middle"
+      }, "Median Index Range (2014 = 100)"));
+
+      stats.forEach((d, i) => {
+        const y = m.top + 22 + i * 36;
+        svg.appendChild(el("text", {
+          x: m.left - 10, y: y + 4, "font-size": 12.5, "font-weight": 600,
+          fill: "#334155", "text-anchor": "end"
+        }, d.label));
+
+        // Range track
+        svg.appendChild(el("line", {
+          x1: xPos(d.minV), y1: y, x2: xPos(d.maxV), y2: y,
+          stroke: d.color, "stroke-width": 4.5, "stroke-linecap": "round", opacity: 0.28
+        }));
+
+        // Min dot
+        const cMin = el("circle", { cx: xPos(d.minV), cy: y, r: 5, fill: "#94a3b8", stroke: "#fff", "stroke-width": 1.4, class: "dot-target" });
+        cMin.dataset.baseR = "5";
+        attachTip(cMin, `<div class="tt-title">${d.label} · 12-Yr Low</div><div class="tt-row"><span class="tt-label">Year:</span><span class="tt-val">${d.minY}</span></div><div class="tt-row"><span class="tt-label">Index:</span><span class="tt-val">${d.minV.toFixed(2)}</span></div>`, true);
+        svg.appendChild(cMin);
+
+        // Max dot
+        const cMax = el("circle", { cx: xPos(d.maxV), cy: y, r: 5.5, fill: d.color, stroke: "#fff", "stroke-width": 1.4, class: "dot-target" });
+        cMax.dataset.baseR = "5.5";
+        attachTip(cMax, `<div class="tt-title">${d.label} · 12-Yr Peak</div><div class="tt-row"><span class="tt-label">Year:</span><span class="tt-val">${d.maxY}</span></div><div class="tt-row"><span class="tt-label">Index:</span><span class="tt-val">${d.maxV.toFixed(2)}</span></div>`, true);
+        svg.appendChild(cMax);
+
+        // 2025 dot
+        const c25 = el("circle", { cx: xPos(d.v25), cy: y, r: 5.2, fill: "#0f172a", stroke: "#fff", "stroke-width": 1.5, class: "dot-target" });
+        c25.dataset.baseR = "5.2";
+        attachTip(c25, `<div class="tt-title">${d.label} · 2025 Level</div><div class="tt-row"><span class="tt-label">Index:</span><span class="tt-val">${d.v25.toFixed(2)}</span></div><div class="tt-row"><span class="tt-label">Span (Max−Min):</span><span class="tt-val">${(d.maxV - d.minV).toFixed(1)} pts</span></div>`, true);
+        svg.appendChild(c25);
+      });
+
+      document.getElementById("rangeChart").appendChild(svg);
+    })();
+
+    // 5. YoY % Change Heatmap (2015–2025)
+    (function buildHeatmap() {
+      const w = 980, h = 238, m = { left: 72, right: 16, top: 34, bottom: 20 };
+      const cols = years.length - 1; // 2015..2025
+      const cellW = (w - m.left - m.right) / cols;
+      const cellH = (h - m.top - m.bottom) / modeSeries.length;
+      const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" });
+
+      // Color scale: red (-20%) -> neutral (0%) -> green (+20%)
+      function pctColor(p) {
+        const clamped = Math.max(-20, Math.min(20, p));
+        const t = clamped / 20;
+        if (t >= 0) {
+          const r = Math.round(248 - t * (248 - 22));
+          const g = Math.round(250 - t * (250 - 163));
+          const b = Math.round(252 - t * (252 - 74));
+          return `rgb(${r},${g},${b})`;
+        } else {
+          const a = -t;
+          const r = Math.round(248 - a * (248 - 220));
+          const g = Math.round(250 - a * (250 - 38));
+          const b = Math.round(252 - a * (252 - 38));
+          return `rgb(${r},${g},${b})`;
+        }
+      }
+
+      // Column headers
+      for (let j = 0; j < cols; j++) {
+        svg.appendChild(el("text", {
+          x: m.left + j * cellW + cellW / 2, y: m.top - 10,
+          "font-size": 12, "font-weight": 600, fill: "#475569", "text-anchor": "middle"
+        }, String(years[j + 1])));
+      }
+
+      modeSeries.forEach((s, i) => {
+        svg.appendChild(el("text", {
+          x: m.left - 12, y: m.top + i * cellH + cellH / 2 + 4,
+          "font-size": 12.5, "font-weight": 600, fill: "#334155", "text-anchor": "end"
+        }, s.label));
+
+        for (let j = 0; j < cols; j++) {
+          const prev = s.vals[j];
+          const curr = s.vals[j + 1];
+          const pct = (curr / prev - 1) * 100;
+          const x = m.left + j * cellW + 2;
+          const y = m.top + i * cellH + 2;
+          const rw = cellW - 4;
+          const rh = cellH - 4;
+
+          const rect = el("rect", {
+            x, y, width: rw, height: rh, rx: 5,
+            fill: pctColor(pct), stroke: "#e2e8f0", "stroke-width": 0.6,
+            class: "hover-target"
+          });
+          attachTip(rect,
+            `<div class="tt-title">${s.label} · ${years[j + 1]} YoY</div>` +
+            `<div class="tt-row"><span class="tt-label">Change:</span><span class="tt-val">${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%</span></div>` +
+            `<div class="tt-row"><span class="tt-label">${years[j]} → ${years[j + 1]}:</span><span class="tt-val">${prev.toFixed(1)} → ${curr.toFixed(1)}</span></div>`
+          );
+          svg.appendChild(rect);
+
+          svg.appendChild(el("text", {
+            x: x + rw / 2, y: y + rh / 2 + 4,
+            "font-size": 11.5, "font-weight": 600,
+            fill: Math.abs(pct) > 10 ? "#ffffff" : "#1e293b",
+            "text-anchor": "middle", "pointer-events": "none"
+          }, (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"));
+        }
+      });
+
+      document.getElementById("heatmapChart").appendChild(svg);
+    })();
+
+    // 6. Bulgaria (BG) Spotlight Indexed Comparison (2014–2020)
+    (function buildBgChart() {
+      const bgYears = [2014, 2015, 2016, 2017, 2018, 2019, 2020];
+      const bgRaw = {
+        air:   { vals: [23.07, 31.52, 32.98, 34.81, 29.87, 28.75, 25.84], unit: "THS_T" },
+        rail:  { vals: [13691, 14635, 14226, 16030, 14796, 14948, 16374], unit: "MIO_TKM" },
+        road:  { vals: [153077, 161567, 146636, 151479, 143199, 114574, 136229], unit: "MIO_TKM" },
+        sea:   { vals: [27235, 27166, 28685, 30953, 27868, 30997, 25258], unit: "THS_T" },
+        water: { vals: [16922, 17201, 17467, 16247, 15462, 18735, 18924], unit: "MIO_TKM" },
+        gdp:   { vals: [48, 49, 51, 52, 53, 55, 57], unit: "PPS idx" }
+      };
+      const idx = arr => arr.map(v => (v / arr[0]) * 100);
+      const bgSeries = [
+        { key: "gdp",   label: "GDP PPS Index", color: "#0f172a", dashed: true, vals: idx(bgRaw.gdp.vals) },
+        { key: "air",   label: "Air",           color: "#2563eb", vals: idx(bgRaw.air.vals) },
+        { key: "rail",  label: "Rail",          color: "#d97706", vals: idx(bgRaw.rail.vals) },
+        { key: "water", label: "Water",         color: "#dc2626", vals: idx(bgRaw.water.vals) },
+        { key: "sea",   label: "Sea",           color: "#0891b2", vals: idx(bgRaw.sea.vals) },
+        { key: "road",  label: "Road",          color: "#16a34a", vals: idx(bgRaw.road.vals) }
+      ];
+
+      buildLineChart({
+        containerId: "bgChart",
+        legendId: "bgLegend",
+        xLabels: bgYears,
+        series: bgSeries,
+        yMin: 70, yMax: 160, yStep: 15,
+        yTitle: "Index (2014 = 100)",
+        width: 980, height: 320, baseline: 100,
+        rawMap: bgRaw
+      });
+    })();
+  </script>
 </body>
 </html>
